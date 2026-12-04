@@ -62,6 +62,9 @@ button{padding:11px;border:0;border-radius:8px;background:#16845b;color:white;cu
 <h3>➕ إضافة منتج جديد</h3>
 <input id="name" placeholder="اسم المنتج">
  <input id="barcode" placeholder="رقم الباركود">
+<label for="image">صورة المنتج</label>
+<input id="image" type="file" accept="image/*">
+ 
 <input id="price" type="number" min="0" placeholder="السعر بالدينار">
 <input id="stock" type="number" min="0" placeholder="الكمية">
 <button onclick="addProduct()">إضافة المنتج</button>
@@ -114,6 +117,7 @@ function showProducts(){
  document.getElementById("products").innerHTML=
  list.length?list.map(p=>`
  <div class="product">
+ ${p.image ? `<img src="${p.image}" alt="${p.name}" style="width:100%;max-height:160px;object-fit:contain;border-radius:8px">` : ""}
  <b>${p.name}</b>
  <p>السعر: ${money(p.price)}</p>
  <p>الباركود: ${p.barcode || "غير محدد"}</p>
@@ -157,12 +161,42 @@ function changeQty(id,n){
  if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
  showCart();
 }
+function compressImage(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
 
-function addProduct(){
+  reader.onload=()=>{
+   const img=new Image();
+
+   img.onload=()=>{
+    const max=500;
+    const scale=Math.min(1,max/Math.max(img.width,img.height));
+
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.round(img.width*scale);
+    canvas.height=Math.round(img.height*scale);
+
+    const ctx=canvas.getContext("2d");
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+
+    resolve(canvas.toDataURL("image/jpeg",0.75));
+   };
+
+   img.onerror=reject;
+   img.src=reader.result;
+  };
+
+  reader.onerror=reject;
+  reader.readAsDataURL(file);
+ });
+}
+async function addProduct(){
  let name=document.getElementById("name").value.trim();
  let barcode=document.getElementById("barcode").value.trim();
  let price=document.getElementById("price").value;
  let stock=document.getElementById("stock").value;
+ let imageFile=document.getElementById("image").files[0];
+ let productId=Date.now();
 
  if(!name || price==="" || stock==="" ||
  Number(price)<0 || !Number.isInteger(Number(stock)) || Number(stock)<0){
@@ -170,6 +204,44 @@ function addProduct(){
   return;
  }
 
+ try{
+  let imageData="";
+  if(imageFile){
+   if(!imageFile.type.startsWith("image/")){
+    alert("الرجاء اختيار صورة صحيحة");
+    return;
+   }
+   imageData=await compressImage(imageFile);
+  }
+
+  db.products.push({
+   id:productId,
+   name:name,
+   barcode:barcode,
+   price:Number(price),
+   stock:Number(stock),
+   image:imageData
+  });
+
+  save();
+
+ }catch(error){
+  if(db.products.length && db.products[db.products.length-1].id===productId){
+   db.products.pop();
+  }
+  alert("تعذر حفظ المنتج أو الصورة. حاول بصورة أصغر.");
+  return;
+ }
+
+ document.getElementById("name").value="";
+ document.getElementById("barcode").value="";
+ document.getElementById("price").value="";
+ document.getElementById("stock").value="";
+ document.getElementById("image").value="";
+
+ refresh();
+ alert("تمت إضافة المنتج بنجاح");
+}
  db.products.push({
   id:Date.now(),
   name:name,
