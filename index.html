@@ -136,6 +136,65 @@ function showProducts(){
  </div>`).join(""):"لا توجد منتجات";
 }
 
+
+function editProduct(id){
+ let p=db.products.find(x=>x.id===id);
+ if(!p)return;
+
+ let name=prompt("اسم المنتج:",p.name);
+ if(name===null)return;
+
+ let price=prompt("السعر:",p.price);
+ if(price===null)return;
+
+ let stock=prompt("الكمية:",p.stock);
+ if(stock===null)return;
+
+ let barcode=prompt("الباركود:",p.barcode||"");
+ if(barcode===null)return;
+
+ name=name.trim();
+
+ if(!name || price.trim()==="" || stock.trim()==="" ||
+ Number(price)<0 || !Number.isFinite(Number(price)) ||
+ !Number.isInteger(Number(stock)) || Number(stock)<0){
+  alert("البيانات غير صحيحة");
+  return;
+ }
+
+ let duplicate=db.products.find(x=>
+  x.id!==id && barcode.trim()!=="" &&
+  x.barcode===barcode.trim()
+ );
+
+ if(duplicate){
+  alert("هذا الباركود موجود لمنتج آخر");
+  return;
+ }
+
+ p.name=name;
+ p.price=Number(price);
+ p.stock=Number(stock);
+ p.barcode=barcode.trim();
+
+ save();
+ refresh();
+ alert("تم تعديل المنتج بنجاح");
+}
+
+function deleteProduct(id){
+ let p=db.products.find(x=>x.id===id);
+ if(!p)return;
+
+ if(!confirm("هل تريد حذف المنتج: "+p.name+" ؟"))return;
+
+ db.products=db.products.filter(x=>x.id!==id);
+ cart=cart.filter(x=>x.id!==id);
+
+ save();
+ refresh();
+ alert("تم حذف المنتج");
+}
 function addCart(id){
  let p=db.products.find(x=>x.id===id);
  let item=cart.find(x=>x.id===id);
