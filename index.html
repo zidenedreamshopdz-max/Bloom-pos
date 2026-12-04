@@ -107,12 +107,16 @@ function money(n){
 
 function showProducts(){
  let q=document.getElementById("search").value.toLowerCase();
- let list=db.products.filter(p=>p.name.toLowerCase().includes(q));
+ let list=db.products.filter(p=>
+ p.name.toLowerCase().includes(q) ||
+ (p.barcode || "").includes(q)
+);
  document.getElementById("products").innerHTML=
  list.length?list.map(p=>`
  <div class="product">
  <b>${p.name}</b>
  <p>السعر: ${money(p.price)}</p>
+ <p>الباركود: ${p.barcode || "غير محدد"}</p>
  <p>المخزون: ${p.stock}</p>
  <button onclick="addCart(${p.id})" ${p.stock<=0?"disabled":""}>إضافة للسلة</button>
  </div>`).join(""):"لا توجد منتجات";
@@ -156,6 +160,7 @@ function changeQty(id,n){
 
 function addProduct(){
  let name=document.getElementById("name").value.trim();
+ let barcode=document.getElementById("barcode").value.trim();
  let price=document.getElementById("price").value;
  let stock=document.getElementById("stock").value;
 
@@ -168,12 +173,14 @@ function addProduct(){
  db.products.push({
   id:Date.now(),
   name:name,
+  barcode:barcode,
   price:Number(price),
   stock:Number(stock)
  });
 
  save();
  document.getElementById("name").value="";
+ document.getElementById("barcode").value="";
  document.getElementById("price").value="";
  document.getElementById("stock").value="";
  refresh();
