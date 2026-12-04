@@ -98,6 +98,7 @@ function load(){
 }
 
 let db=load();
+if(!db.customers) db.customers=[];
 let cart=[];
 
 function save(){
