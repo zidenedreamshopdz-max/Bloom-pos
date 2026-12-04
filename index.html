@@ -241,20 +241,6 @@ async function addProduct(){
 
  refresh();
  
- db.products.push({
-  id:Date.now(),
-  name:name,
-  barcode:barcode,
-  price:Number(price),
-  stock:Number(stock)
- });
-
- save();
- document.getElementById("name").value="";
- document.getElementById("barcode").value="";
- document.getElementById("price").value="";
- document.getElementById("stock").value="";
- refresh();
  alert("تمت إضافة المنتج بنجاح");
 }
 
