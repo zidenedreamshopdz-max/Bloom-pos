@@ -1,1 +1,234 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloom POS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f3f5f9;color:#26334a}
+header{background:#173b35;color:white;padding:22px}
+header h1{margin:0}
+main{max-width:1100px;margin:auto;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card,.panel{background:white;padding:16px;border-radius:12px;margin-bottom:14px}
+.stats strong{display:block;color:#16845b;font-size:22px;margin-top:10px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+input{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px}
+button{padding:11px;border:0;border-radius:8px;background:#16845b;color:white;cursor:pointer}
+.product{border:1px solid #ddd;padding:12px;border-radius:9px;margin:8px 0}
+.product button{margin-top:8px;width:100%}
+.item{padding:10px;border-bottom:1px solid #eee}
+.total{font-size:21px;font-weight:bold;margin:16px 0}
+@media(max-width:650px){
+.stats{grid-template-columns:1fr}
+.layout{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌸 Bloom POS</h1>
+<p>نظام إدارة المبيعات والمحلات التجارية</p>
+</header>
+
+<main>
+
+<div class="stats">
+<div class="card">إجمالي المبيعات<strong id="sales">0 دج</strong></div>
+<div class="card">عدد الفواتير<strong id="count">0</strong></div>
+<div class="card">عدد المنتجات<strong id="number">0</strong></div>
+</div>
+
+<div class="layout">
+<section class="panel">
+<h3>🛍️ المنتجات</h3>
+<input id="search" placeholder="ابحث عن منتج..." oninput="showProducts()">
+<div id="products"></div>
+</section>
+
+<section class="panel">
+<h3>🧾 سلة المشتريات</h3>
+<div id="cart">السلة فارغة</div>
+<div class="total">الإجمالي: <span id="total">0 دج</span></div>
+<button onclick="checkout()">تأكيد البيع</button>
+<button onclick="cart=[];showCart()" style="background:#64748b">إفراغ السلة</button>
+</section>
+</div>
+
+<section class="panel">
+<h3>➕ إضافة منتج جديد</h3>
+<input id="name" placeholder="اسم المنتج">
+<input id="price" type="number" min="0" placeholder="السعر بالدينار">
+<input id="stock" type="number" min="0" placeholder="الكمية">
+<button onclick="addProduct()">إضافة المنتج</button>
+</section>
+
+<section class="panel">
+<h3>📦 سجل المبيعات</h3>
+<div id="history">لا توجد مبيعات</div>
+</section>
+
+</main>
+
+<script>
+const KEY="bloom_pos_v2";
+
+function load(){
+ try{
+  const saved=localStorage.getItem(KEY);
+  return saved?JSON.parse(saved):{
+   products:[
+    {id:1,name:"ماء معدني",price:50,stock:100},
+    {id:2,name:"حليب",price:120,stock:50},
+    {id:3,name:"خبز",price:20,stock:80},
+    {id:4,name:"عصير",price:100,stock:40}
+   ],
+   sales:[]
+  };
+ }catch(e){
+  return {products:[],sales:[]};
+ }
+}
+
+let db=load();
+let cart=[];
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+}
+
+function money(n){
+ return new Intl.NumberFormat("fr-DZ").format(n)+" دج";
+}
+
+function showProducts(){
+ let q=document.getElementById("search").value.toLowerCase();
+ let list=db.products.filter(p=>p.name.toLowerCase().includes(q));
+ document.getElementById("products").innerHTML=
+ list.length?list.map(p=>`
+ <div class="product">
+ <b>${p.name}</b>
+ <p>السعر: ${money(p.price)}</p>
+ <p>المخزون: ${p.stock}</p>
+ <button onclick="addCart(${p.id})" ${p.stock<=0?"disabled":""}>إضافة للسلة</button>
+ </div>`).join(""):"لا توجد منتجات";
+}
+
+function addCart(id){
+ let p=db.products.find(x=>x.id===id);
+ let item=cart.find(x=>x.id===id);
+ if(!p || p.stock<=0)return;
+ if(item){
+  if(item.qty>=p.stock){alert("المخزون غير كاف");return}
+  item.qty++;
+ }else{
+  cart.push({...p,qty:1});
+ }
+ showCart();
+}
+
+function showCart(){
+ document.getElementById("cart").innerHTML=
+ cart.length?cart.map(i=>`
+ <div class="item">
+ ${i.name} × ${i.qty}
+ <button onclick="changeQty(${i.id},1)">+</button>
+ <button onclick="changeQty(${i.id},-1)">−</button>
+ </div>`).join(""):"السلة فارغة";
+
+ let total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+ document.getElementById("total").textContent=money(total);
+}
+
+function changeQty(id,n){
+ let item=cart.find(x=>x.id===id);
+ let p=db.products.find(x=>x.id===id);
+ if(!item)return;
+ if(n>0 && item.qty>=p.stock){alert("المخزون غير كاف");return}
+ item.qty+=n;
+ if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+ showCart();
+}
+
+function addProduct(){
+ let name=document.getElementById("name").value.trim();
+ let price=document.getElementById("price").value;
+ let stock=document.getElementById("stock").value;
+
+ if(!name || price==="" || stock==="" ||
+ Number(price)<0 || !Number.isInteger(Number(stock)) || Number(stock)<0){
+  alert("أدخل بيانات صحيحة");
+  return;
+ }
+
+ db.products.push({
+  id:Date.now(),
+  name:name,
+  price:Number(price),
+  stock:Number(stock)
+ });
+
+ save();
+ document.getElementById("name").value="";
+ document.getElementById("price").value="";
+ document.getElementById("stock").value="";
+ refresh();
+ alert("تمت إضافة المنتج بنجاح");
+}
+
+function checkout(){
+ if(!cart.length){alert("السلة فارغة");return}
+
+ for(let i of cart){
+  let p=db.products.find(x=>x.id===i.id);
+  if(!p || p.stock<i.qty){
+   alert("المخزون غير كاف");
+   return;
+  }
+ }
+
+ let total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+
+ cart.forEach(i=>{
+  db.products.find(x=>x.id===i.id).stock-=i.qty;
+ });
+
+ db.sales.unshift({
+  date:new Date().toLocaleString("ar-DZ"),
+  total:total,
+  items:cart.map(i=>({...i}))
+ });
+
+ cart=[];
+ save();
+ refresh();
+ alert("تم البيع بنجاح 🌸");
+}
+
+function refresh(){
+ showProducts();
+ showCart();
+
+ document.getElementById("sales").textContent=
+ money(db.sales.reduce((s,x)=>s+x.total,0));
+
+ document.getElementById("count").textContent=db.sales.length;
+ document.getElementById("number").textContent=db.products.length;
+
+ document.getElementById("history").innerHTML=
+ db.sales.length?db.sales.map((s,i)=>`
+ <div class="item">
+ فاتورة ${i+1}<br>
+ ${s.date}<br>
+ الإجمالي: <b>${money(s.total)}</b>
+ </div>`).join(""):"لا توجد مبيعات";
+}
+
+refresh();
+</script>
+</body>
+</html>
+
