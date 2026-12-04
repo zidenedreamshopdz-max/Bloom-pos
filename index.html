@@ -98,6 +98,17 @@ button{padding:11px;border:0;border-radius:8px;background:#16845b;color:white;cu
 </main>
 
 <script>
+ function showPage(pageId){
+ document.querySelectorAll(".page").forEach(page=>{
+  page.style.display="none";
+ });
+
+ let selected=document.getElementById(pageId);
+ if(selected){
+  selected.style.display="block";
+ }
+}
+ showPage("home-page");
 const KEY="bloom_pos_v2";
 
 function load(){
