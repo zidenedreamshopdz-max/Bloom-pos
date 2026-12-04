@@ -35,7 +35,13 @@ button{padding:11px;border:0;border-radius:8px;background:#16845b;color:white;cu
 </header>
 
 <main>
-
+<nav class="main-nav">
+<button onclick="showPage('sale')">🛒 واجهة البيع</button>
+<button onclick="showPage('products-page')">📦 المنتجات</button>
+<button onclick="showPage('customers-page')">👥 الزبائن</button>
+<button onclick="showPage('history-page')">🧾 المبيعات</button>
+<button onclick="showPage('home-page')">📊 الرئيسية</button>
+</nav>
 <div class="stats">
 <div class="card">إجمالي المبيعات<strong id="sales">0 دج</strong></div>
 <div class="card">عدد الفواتير<strong id="count">0</strong></div>
