@@ -209,7 +209,147 @@ function deleteProduct(id){
  refresh();
  alert("تم حذف المنتج");
 }
-function addCart(id){
+
+function addCustomer(){
+ let name=document.getElementById("customerName").value.trim();
+ let phone=document.getElementById("customerPhone").value.trim();
+ let address=document.getElementById("customerAddress").value.trim();
+
+ if(!name || !phone){
+  alert("أدخل اسم الزبون ورقم الهاتف");
+  return;
+ }
+
+ if(db.customers.some(c=>c.phone===phone)){
+  alert("رقم الهاتف مسجل من قبل");
+  return;
+ }
+
+ db.customers.push({
+  id:Date.now(),
+  name:name,
+  phone:phone,
+  address:address,
+  latitude:null,
+  longitude:null,
+  createdAt:new Date().toLocaleString("ar-DZ")
+ });
+
+ save();
+ showCustomers();
+
+ document.getElementById("customerName").value="";
+ document.getElementById("customerPhone").value="";
+ document.getElementById("customerAddress").value="";
+
+ alert("تم تسجيل الزبون بنجاح");
+}
+
+function showCustomers(){
+ let area=document.getElementById("customers");
+ if(!area)return;
+
+ area.innerHTML=db.customers.map(c=>`
+ <div class="product">
+ <b>${c.name}</b>
+ <p>الهاتف: ${c.phone}</p>
+ <p>العنوان: ${c.address||"غير محدد"}</p>
+ <p>${c.latitude!==null && c.longitude!==null
+ ? "📍 تم تحديد موقع المحل"
+ : "📍 لم يتم تحديد الموقع"}</p>
+ <button onclick="locateCustomer(${c.id})" style="width:100%">
+ 📍 تحديد موقع المحل
+ </button>
+ ${c.latitude!==null && c.longitude!==null
+ ? `<button onclick="window.open('https://www.google.com/maps?q=${c.latitude},${c.longitude}','_blank')" style="width:100%;margin-top:6px;background:#2563eb">فتح موقع المحل على الخريطة</button>`
+ : ""}
+ </div>
+ `).join("") || "لا يوجد زبائن مسجلون";
+}
+
+function addCustomer(){
+ let name=document.getElementById("customerName").value.trim();
+ let phone=document.getElementById("customerPhone").value.trim();
+ let address=document.getElementById("customerAddress").value.trim();
+
+ if(!name || !phone){
+  alert("أدخل اسم الزبون ورقم الهاتف");
+  return;
+ }
+
+ if(db.customers.some(c=>c.phone===phone)){
+  alert("رقم الهاتف مسجل من قبل");
+  return;
+ }
+
+ db.customers.push({
+  id:Date.now(),
+  name:name,
+  phone:phone,
+  address:address,
+  latitude:null,
+  longitude:null,
+  createdAt:new Date().toLocaleString("ar-DZ")
+ });
+
+ save();
+ showCustomers();
+
+ document.getElementById("customerName").value="";
+ document.getElementById("customerPhone").value="";
+ document.getElementById("customerAddress").value="";
+
+ alert("تم تسجيل الزبون بنجاح");
+}
+
+function showCustomers(){
+ let area=document.getElementById("customers");
+ if(!area)return;
+
+ area.innerHTML=db.customers.map(c=>`
+ <div class="product">
+ <b>${c.name}</b>
+ <p>الهاتف: ${c.phone}</p>
+ <p>العنوان: ${c.address||"غير محدد"}</p>
+ <p>${c.latitude!==null && c.longitude!==null
+ ? "📍 تم تحديد موقع المحل"
+ : "📍 لم يتم تحديد الموقع"}</p>
+ <button onclick="locateCustomer(${c.id})" style="width:100%">
+ 📍 تحديد موقع المحل
+ </button>
+ ${c.latitude!==null && c.longitude!==null
+ ? `<button onclick="window.open('https://www.google.com/maps?q=${c.latitude},${c.longitude}','_blank')" style="width:100%;margin-top:6px;background:#2563eb">فتح موقع المحل على الخريطة</button>`
+ : ""}
+ </div>
+ `).join("") || "لا يوجد زبائن مسجلون";
+}
+ function locateCustomer(id){
+ let c=db.customers.find(x=>x.id===id);
+ if(!c)return;
+
+ if(!navigator.geolocation){
+  alert("الهاتف لا يدعم تحديد الموقع");
+  return;
+ }
+
+ if(!confirm("تأكد أنك موجود أمام محل الزبون قبل تحديد موقعه."))return;
+
+ navigator.geolocation.getCurrentPosition(
+  position=>{
+   c.latitude=position.coords.latitude;
+   c.longitude=position.coords.longitude;
+   save();
+   showCustomers();
+   alert("تم حفظ موقع المحل بنجاح");
+  },
+  error=>{
+   alert("تعذر تحديد الموقع. تأكد من السماح باستخدام GPS.");
+  },
+  {enableHighAccuracy:true,timeout:15000,maximumAge:0}
+ );
+}
+
+ function addCart(id){
  let p=db.products.find(x=>x.id===id);
  let item=cart.find(x=>x.id===id);
  if(!p || p.stock<=0)return;
@@ -374,9 +514,9 @@ function refresh(){
  الإجمالي: <b>${money(s.total)}</b>
  </div>`).join(""):"لا توجد مبيعات";
 }
-
 refresh();
+showCustomers();
 </script>
-</body>
+
 </html>
 
