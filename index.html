@@ -108,12 +108,15 @@ function money(n){
  return new Intl.NumberFormat("fr-DZ").format(n)+" دج";
 }
 
+
 function showProducts(){
  let q=document.getElementById("search").value.toLowerCase();
+
  let list=db.products.filter(p=>
- p.name.toLowerCase().includes(q) ||
- (p.barcode || "").includes(q)
-);
+  p.name.toLowerCase().includes(q) ||
+  (p.barcode || "").includes(q)
+ );
+
  document.getElementById("products").innerHTML=
  list.length?list.map(p=>`
  <div class="product">
@@ -122,7 +125,14 @@ function showProducts(){
  <p>السعر: ${money(p.price)}</p>
  <p>الباركود: ${p.barcode || "غير محدد"}</p>
  <p>المخزون: ${p.stock}</p>
+
+ ${p.stock<=5 ? `<p style="color:#dc2626;font-weight:bold">⚠️ المخزون منخفض</p>` : ""}
+
  <button onclick="addCart(${p.id})" ${p.stock<=0?"disabled":""}>إضافة للسلة</button>
+
+ <button onclick="editProduct(${p.id})" style="background:#2563eb;width:100%;margin-top:6px">✏️ تعديل المنتج</button>
+
+ <button onclick="deleteProduct(${p.id})" style="background:#dc2626;width:100%;margin-top:6px">🗑️ حذف المنتج</button>
  </div>`).join(""):"لا توجد منتجات";
 }
 
