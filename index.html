@@ -473,15 +473,42 @@ function showCart(){
 }
 
 
-function changeQty(id,n){
- let item=cart.find(x=>x.id===id);
- let p=db.products.find(x=>x.id===id);
+
+function changeQty(index,n){
+ let item=cart[index];
  if(!item)return;
- if(n>0 && item.qty>=p.stock){alert("المخزون غير كاف");return}
- item.qty+=n;
- if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+
+ let p=db.products.find(x=>x.id===item.id);
+ if(!p)return;
+
+ let newQty=item.qty+n;
+ let totalUnits=newQty*item.unitsPerCarton;
+
+ let otherUnits=cart
+  .filter((x,i)=>i!==index && x.id===item.id)
+  .reduce((sum,x)=>sum+x.qty*x.unitsPerCarton,0);
+
+ if(n>0 && totalUnits+otherUnits>p.stock){
+  alert("المخزون غير كاف");
+  return;
+ }
+
+ item.qty=newQty;
+
+ if(item.qty<=0){
+  cart.splice(index,1);
+ }
+
  showCart();
 }
+
+function removeCartItem(index){
+ if(index<0 || index>=cart.length)return;
+
+ cart.splice(index,1);
+ showCart();
+}
+
 function compressImage(file){
  return new Promise((resolve,reject)=>{
   const reader=new FileReader();
