@@ -451,18 +451,27 @@ function addCart(id){
  showCart();
 }
 
+
 function showCart(){
  document.getElementById("cart").innerHTML=
- cart.length?cart.map(i=>`
+ cart.length?cart.map((i,index)=>`
  <div class="item">
- ${i.name} × ${i.qty}
- <button onclick="changeQty(${i.id},1)">+</button>
- <button onclick="changeQty(${i.id},-1)">−</button>
+  <b>${i.name}</b>
+  <p>نوع البيع: ${i.saleType==="2"?"كرتونة":"قطعة"}</p>
+  <p>نوع السعر: ${i.priceType==="2"?"جملة":"تجزئة"}</p>
+  <p>السعر للقطعة: ${money(i.price)}</p>
+  ${i.saleType==="2"?`<p>عدد القطع في الكرتونة: ${i.unitsPerCarton}</p>`:""}
+  <p>الكمية: ${i.qty}</p>
+  <p>المجموع: <b>${money(i.price*i.qty*i.unitsPerCarton)}</b></p>
+  <button onclick="changeQty(${index},1)">+</button>
+  <button onclick="changeQty(${index},-1)">−</button>
+  <button onclick="removeCartItem(${index})" style="background:#dc2626">🗑️</button>
  </div>`).join(""):"السلة فارغة";
 
- let total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+ let total=cart.reduce((s,i)=>s+i.price*i.qty*i.unitsPerCarton,0);
  document.getElementById("total").textContent=money(total);
 }
+
 
 function changeQty(id,n){
  let item=cart.find(x=>x.id===id);
