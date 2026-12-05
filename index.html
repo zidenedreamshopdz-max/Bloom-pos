@@ -720,14 +720,28 @@ function refresh(){
 
  document.getElementById("history").innerHTML=
  db.sales.length?db.sales.map((s,i)=>`
- <div class="item">
- فاتورة ${i+1}<br>
-${s.date}<br>
-الزبون: <b>${s.customer ? s.customer.name : "غير مسجل"}</b><br>
-الهاتف: ${s.customer ? s.customer.phone : "غير مسجل"}<br>
-الإجمالي: <b>${money(s.total)}</b>
+ <div class="item" style="border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0">
+  <b>🧾 فاتورة ${i+1}</b><br>
+  ${s.date}<br>
+  الزبون: <b>${s.customer ? s.customer.name : "غير مسجل"}</b><br>
+  الهاتف: ${s.customer ? s.customer.phone : "غير مسجل"}<br>
+  <hr>
+  ${(s.items || []).map(item=>`
+   <div style="padding:8px 0;border-bottom:1px solid #eee">
+    <b>${item.name}</b><br>
+    نوع البيع: ${item.saleType==="2"?"كرتونة":"قطعة"}<br>
+    نوع السعر: ${item.priceType==="2"?"جملة":"تجزئة"}<br>
+    الكمية: ${item.qty}<br>
+    ${item.saleType==="2" ? `عدد القطع: ${item.qty*item.unitsPerCarton}<br>` : ""}
+    سعر القطعة: ${money(item.price)}<br>
+    الإجمالي: <b>${money(item.total ?? item.price*item.qty)}</b>
+   </div>
+  `).join("")}
+  <p>الإجمالي النهائي: <b>${money(s.total)}</b></p>
  </div>`).join(""):"لا توجد مبيعات";
 }
+
+
 refresh();
 showCustomers();
  fillSaleCustomers();
