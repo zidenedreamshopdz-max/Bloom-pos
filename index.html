@@ -78,8 +78,17 @@ button{padding:11px;border:0;border-radius:8px;background:#16845b;color:white;cu
 <label for="image">صورة المنتج</label>
 <input id="image" type="file" accept="image/*">
  
-<input id="price" type="number" min="0" placeholder="السعر بالدينار">
-<input id="stock" type="number" min="0" placeholder="الكمية">
+<label>سعر التجزئة للقطعة (دج)</label>
+<input id="price1" type="number" min="0" placeholder="سعر التجزئة">
+
+<label>سعر الجملة للقطعة (دج)</label>
+<input id="price2" type="number" min="0" placeholder="سعر الجملة">
+
+<label>عدد القطع في الكرتونة</label>
+<input id="unitsPerCarton" type="number" min="1" step="1" placeholder="مثلاً 12">
+
+<label>المخزون (عدد القطع)</label>
+<input id="stock" type="number" min="0" step="1" placeholder="الكمية">
 <button onclick="addProduct()">إضافة المنتج</button>
 </section>
 </div>
