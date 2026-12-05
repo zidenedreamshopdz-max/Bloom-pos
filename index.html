@@ -532,12 +532,17 @@ if(!customer){
   db.products.find(x=>x.id===i.id).stock-=i.qty;
  });
 
- db.sales.unshift({
+db.sales.unshift({
   date:new Date().toLocaleString("ar-DZ"),
   total:total,
+  customer:{
+   id:customer.id,
+   name:customer.name,
+   phone:customer.phone,
+   address:customer.address
+  },
   items:cart.map(i=>({...i}))
- });
-
+});
  cart=[];
  save();
  refresh();
