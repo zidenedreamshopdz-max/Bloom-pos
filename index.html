@@ -188,18 +188,24 @@ function showProducts(){
 }
 
 
+
 function editProduct(id){
- 
  let p=db.products.find(x=>x.id===id);
  if(!p)return;
 
  let name=prompt("اسم المنتج:",p.name);
  if(name===null)return;
 
- let price=prompt("السعر:",p.price);
- if(price===null)return;
+ let price1=prompt("سعر التجزئة للقطعة:",p.price1 ?? p.price);
+ if(price1===null)return;
 
- let stock=prompt("الكمية:",p.stock);
+ let price2=prompt("سعر الجملة للقطعة:",p.price2 ?? p.price);
+ if(price2===null)return;
+
+ let units=prompt("عدد القطع في الكرتونة:",p.unitsPerCarton || 1);
+ if(units===null)return;
+
+ let stock=prompt("المخزون بالقطع:",p.stock);
  if(stock===null)return;
 
  let barcode=prompt("الباركود:",p.barcode||"");
@@ -207,8 +213,11 @@ function editProduct(id){
 
  name=name.trim();
 
- if(!name || price.trim()==="" || stock.trim()==="" ||
- Number(price)<0 || !Number.isFinite(Number(price)) ||
+ if(!name || price1.trim()==="" || price2.trim()==="" ||
+ units.trim()==="" || stock.trim()==="" ||
+ !Number.isFinite(Number(price1)) || Number(price1)<0 ||
+ !Number.isFinite(Number(price2)) || Number(price2)<0 ||
+ !Number.isInteger(Number(units)) || Number(units)<1 ||
  !Number.isInteger(Number(stock)) || Number(stock)<0){
   alert("البيانات غير صحيحة");
   return;
@@ -225,7 +234,10 @@ function editProduct(id){
  }
 
  p.name=name;
- p.price=Number(price);
+ p.price=Number(price1);
+ p.price1=Number(price1);
+ p.price2=Number(price2);
+ p.unitsPerCarton=Number(units);
  p.stock=Number(stock);
  p.barcode=barcode.trim();
 
@@ -233,6 +245,7 @@ function editProduct(id){
  refresh();
  alert("تم تعديل المنتج بنجاح");
 }
+
 
 function deleteProduct(id){
  let p=db.products.find(x=>x.id===id);
