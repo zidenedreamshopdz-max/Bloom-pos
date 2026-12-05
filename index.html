@@ -236,7 +236,16 @@ function deleteProduct(id){
  refresh();
  alert("تم حذف المنتج");
 }
+function fillSaleCustomers(){
+ let select=document.getElementById("saleCustomer");
+ if(!select)return;
 
+ select.innerHTML='<option value="">-- اختر الزبون --</option>';
+
+ db.customers.forEach(c=>{
+  select.innerHTML+=`<option value="${c.id}">${c.name} - ${c.phone}</option>`;
+ });
+}
 function addCustomer(){
  let name=document.getElementById("customerName").value.trim();
  let phone=document.getElementById("customerPhone").value.trim();
