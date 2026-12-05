@@ -513,7 +513,19 @@ function checkout(){
    return;
   }
  }
+let customerId=document.getElementById("saleCustomer").value;
 
+if(!customerId){
+ alert("يرجى اختيار الزبون قبل تأكيد البيع");
+ return;
+}
+
+let customer=db.customers.find(c=>c.id==customerId);
+
+if(!customer){
+ alert("الزبون غير موجود");
+ return;
+}
  let total=cart.reduce((s,i)=>s+i.price*i.qty,0);
 
  cart.forEach(i=>{
