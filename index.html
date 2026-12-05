@@ -458,19 +458,71 @@ function compressImage(file){
   reader.readAsDataURL(file);
  });
 }
+
 async function addProduct(){
  let name=document.getElementById("name").value.trim();
  let barcode=document.getElementById("barcode").value.trim();
- let price=document.getElementById("price").value;
+ let price1=document.getElementById("price1").value;
+ let price2=document.getElementById("price2").value;
+ let unitsPerCarton=document.getElementById("unitsPerCarton").value;
  let stock=document.getElementById("stock").value;
  let imageFile=document.getElementById("image").files[0];
  let productId=Date.now();
 
- if(!name || price==="" || stock==="" ||
- Number(price)<0 || !Number.isInteger(Number(stock)) || Number(stock)<0){
+ if(!name || price1==="" || price2==="" ||
+ unitsPerCarton==="" || stock==="" ||
+ Number(price1)<0 || Number(price2)<0 ||
+ !Number.isInteger(Number(unitsPerCarton)) ||
+ Number(unitsPerCarton)<1 ||
+ !Number.isInteger(Number(stock)) || Number(stock)<0){
   alert("أدخل بيانات صحيحة");
   return;
  }
+
+ try{
+  let imageData="";
+  if(imageFile){
+   if(!imageFile.type.startsWith("image/")){
+    alert("الرجاء اختيار صورة صحيحة");
+    return;
+   }
+   imageData=await compressImage(imageFile);
+  }
+
+  db.products.push({
+   id:productId,
+   name:name,
+   barcode:barcode,
+   price:Number(price1),
+   price1:Number(price1),
+   price2:Number(price2),
+   unitsPerCarton:Number(unitsPerCarton),
+   stock:Number(stock),
+   image:imageData
+  });
+
+  save();
+
+ }catch(error){
+  if(db.products.length && db.products[db.products.length-1].id===productId){
+   db.products.pop();
+  }
+  alert("تعذر حفظ المنتج أو الصورة. حاول بصورة أصغر.");
+  return;
+ }
+
+ document.getElementById("name").value="";
+ document.getElementById("barcode").value="";
+ document.getElementById("price1").value="";
+ document.getElementById("price2").value="";
+ document.getElementById("unitsPerCarton").value="";
+ document.getElementById("stock").value="";
+ document.getElementById("image").value="";
+
+ refresh();
+ alert("تمت إضافة المنتج بنجاح 🌸");
+}
+
 
  try{
   let imageData="";
