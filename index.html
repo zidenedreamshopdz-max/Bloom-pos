@@ -396,16 +396,58 @@ function showCustomers(){
  );
 }
 
- function addCart(id){
+ 
+function addCart(id){
  let p=db.products.find(x=>x.id===id);
- let item=cart.find(x=>x.id===id);
  if(!p || p.stock<=0)return;
- if(item){
-  if(item.qty>=p.stock){alert("المخزون غير كاف");return}
-  item.qty++;
- }else{
-  cart.push({...p,qty:1});
+
+ let priceType=prompt(
+  "اختر السعر:\n1 - سعر التجزئة\n2 - سعر الجملة",
+  "1"
+ );
+
+ if(priceType!=="1" && priceType!=="2")return;
+
+ let saleType=prompt(
+  "اختر نوع البيع:\n1 - بالقطعة\n2 - بالكرتونة",
+  "1"
+ );
+
+ if(saleType!=="1" && saleType!=="2")return;
+
+ let qty=Number(prompt("أدخل الكمية المطلوبة:","1"));
+
+ if(!Number.isInteger(qty) || qty<1){
+  alert("أدخل كمية صحيحة");
+  return;
  }
+
+ let units=saleType==="2" ? (p.unitsPerCarton || 1) : 1;
+ let requiredStock=qty*units;
+
+ let alreadyInCart=cart
+  .filter(x=>x.id===id)
+  .reduce((sum,x)=>sum+x.qty*x.unitsPerCarton,0);
+
+ if(alreadyInCart+requiredStock>p.stock){
+  alert("المخزون غير كاف");
+  return;
+ }
+
+ let price=priceType==="1"
+  ? (p.price1 ?? p.price)
+  : (p.price2 ?? p.price);
+
+ cart.push({
+  id:p.id,
+  name:p.name,
+  price:price,
+  qty:qty,
+  priceType:priceType,
+  saleType:saleType,
+  unitsPerCarton:units
+ });
+
  showCart();
 }
 
