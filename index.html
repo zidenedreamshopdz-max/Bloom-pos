@@ -644,36 +644,52 @@ async function addProduct(){
  alert("تمت إضافة المنتج بنجاح");
 }
 
+
 function checkout(){
- if(!cart.length){alert("السلة فارغة");return}
+ if(!cart.length){
+  alert("السلة فارغة");
+  return;
+ }
 
  for(let i of cart){
   let p=db.products.find(x=>x.id===i.id);
-  if(!p || p.stock<i.qty){
-   alert("المخزون غير كاف");
+  let requiredUnits=i.qty*i.unitsPerCarton;
+
+  if(!p || p.stock<requiredUnits){
+   alert("المخزون غير كاف للمنتج: "+i.name);
    return;
   }
  }
-let customerId=document.getElementById("saleCustomer").value;
 
-if(!customerId){
- alert("يرجى اختيار الزبون قبل تأكيد البيع");
- return;
-}
+ let customerId=document.getElementById("saleCustomer").value;
 
-let customer=db.customers.find(c=>c.id==customerId);
+ if(!customerId){
+  alert("يرجى اختيار الزبون قبل تأكيد البيع");
+  return;
+ }
 
-if(!customer){
- alert("الزبون غير موجود");
- return;
-}
- let total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+ let customer=db.customers.find(c=>c.id==customerId);
+
+ if(!customer){
+  alert("الزبون غير موجود");
+  return;
+ }
+
+ let total=cart.reduce(
+  (s,i)=>s+i.price*i.qty*i.unitsPerCarton,0
+ );
+
+ let invoiceItems=cart.map(i=>({
+  ...i,
+  total:i.price*i.qty*i.unitsPerCarton
+ }));
 
  cart.forEach(i=>{
-  db.products.find(x=>x.id===i.id).stock-=i.qty;
+  let p=db.products.find(x=>x.id===i.id);
+  p.stock-=i.qty*i.unitsPerCarton;
  });
 
-db.sales.unshift({
+ db.sales.unshift({
   date:new Date().toLocaleString("ar-DZ"),
   total:total,
   customer:{
@@ -682,13 +698,15 @@ db.sales.unshift({
    phone:customer.phone,
    address:customer.address
   },
-  items:cart.map(i=>({...i}))
-});
+  items:invoiceItems
+ });
+
  cart=[];
  save();
  refresh();
  alert("تم البيع بنجاح 🌸");
 }
+
 
 function refresh(){
  showProducts();
