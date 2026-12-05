@@ -563,8 +563,10 @@ function refresh(){
  db.sales.length?db.sales.map((s,i)=>`
  <div class="item">
  فاتورة ${i+1}<br>
- ${s.date}<br>
- الإجمالي: <b>${money(s.total)}</b>
+${s.date}<br>
+الزبون: <b>${s.customer ? s.customer.name : "غير مسجل"}</b><br>
+الهاتف: ${s.customer ? s.customer.phone : "غير مسجل"}<br>
+الإجمالي: <b>${money(s.total)}</b>
  </div>`).join(""):"لا توجد مبيعات";
 }
 refresh();
